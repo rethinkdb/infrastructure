@@ -91,7 +91,7 @@ variable "firewall" {
       destination_load_balancer_uids = optional(list(string))
     })), [])
   })
-  description = "Cloud firewall attached to this droplet. Null skips firewall creation. Name defaults to the droplet name plus -firewall. Outbound rules are deny-by-default, so an empty list blocks new outbound connections such as DNS and HTTPS."
+  description = "Cloud firewall attached to this droplet. Null skips firewall creation. Name defaults to the droplet name plus -firewall."
   default     = null
 
   validation {
