@@ -2,6 +2,56 @@ locals {
   default_ssh_keys = [
     "04:78:a1:f2:ff:05:dc:73:4d:eb:7f:83:e3:b9:26:e2" # RethinkDB Shared SSH Key
   ]
+
+  firewall_inbound_rules = [
+    {
+      protocol         = "tcp"
+      port_range       = "22"
+      source_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol         = "tcp"
+      port_range       = "80"
+      source_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol         = "tcp"
+      port_range       = "443"
+      source_addresses = ["0.0.0.0/0", "::/0"]
+    }
+  ]
+
+  firewall_outbound_rules = [
+    {
+      protocol              = "tcp"
+      port_range            = "53"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol              = "udp"
+      port_range            = "53"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol              = "tcp"
+      port_range            = "80"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol              = "tcp"
+      port_range            = "443"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol              = "udp"
+      port_range            = "123"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+    {
+      protocol              = "icmp"
+      destination_addresses = ["0.0.0.0/0", "::/0"]
+    },
+  ]
 }
 
 module "download_server" {
@@ -29,24 +79,9 @@ module "download_server" {
   }
 
   firewall = {
-    name = "rethinkdb-download-server-firewall"
-    inbound_rules = [
-      {
-        protocol         = "tcp"
-        port_range       = "22"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      },
-      {
-        protocol         = "tcp"
-        port_range       = "80"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      },
-      {
-        protocol         = "tcp"
-        port_range       = "443"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      }
-    ]
+    name           = "rethinkdb-download-server-firewall"
+    inbound_rules  = local.firewall_inbound_rules
+    outbound_rules = local.firewall_outbound_rules
   }
 }
 
@@ -60,23 +95,8 @@ module "update_checker_server" {
   tags     = ["production"]
 
   firewall = {
-    name = "rethinkdb-update-server-firewall"
-    inbound_rules = [
-      {
-        protocol         = "tcp"
-        port_range       = "22"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      },
-      {
-        protocol         = "tcp"
-        port_range       = "80"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      },
-      {
-        protocol         = "tcp"
-        port_range       = "443"
-        source_addresses = ["0.0.0.0/0", "::/0"]
-      }
-    ]
+    name           = "rethinkdb-update-server-firewall"
+    inbound_rules  = local.firewall_inbound_rules
+    outbound_rules = local.firewall_outbound_rules
   }
 }
